@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindCare Hub — Demo</title>
+  <style>
+    :root{--bg:#0f1724;--card:#081021;--accent:#7dd3fc;--muted:#94a3b8;--glass:rgba(255,255,255,0.04)}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;margin:0;padding:0}
+    body{min-height:100vh;background:linear-gradient(180deg,#071024 0%, #072432 100%);color:#e6eef6;display:flex;align-items:center;justify-content:center;padding:28px}
+    .wrap{width:1000px;max-width:100%;display:grid;grid-template-columns:360px 1fr;gap:18px}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 8px 30px rgba(2,6,23,0.6);}
+    h2{font-size:18px;margin-bottom:6px}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* left column */
+    .timer{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .time{font-size:54px;font-weight:700}
+    .mode{font-size:14px;color:#d6f7ff}
+    .controls{display:flex;gap:8px}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .primary{background:linear-gradient(90deg,var(--accent),#60a5fa);color:#012039;border:none}
+    .small{padding:6px 8px;font-size:13px}
+    .list{margin-top:10px}
+    .list-item{padding:10px;border-radius:8px;background:var(--glass);margin-bottom:8px}
+
+    /* right column */
+    .section{margin-bottom:12px}
+    .row{display:flex;gap:8px}
+    .playlist{display:flex;flex-direction:column;gap:8px}
+    input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .journal-list{max-height:180px;overflow:auto;margin-top:8px}
+    .journal-item{padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:6px}
+    .exercise-list{display:flex;flex-direction:column;gap:8px}
+    .footer{font-size:13px;color:var(--muted);margin-top:8px}
+
+    @media (max-width:980px){.wrap{grid-template-columns:1fr} .timer .time{font-size:44px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>MindCare Hub</h2>
+      <div class="muted">Learn smart · Rest well · Express freely</div>
+
+      <div style="height:12px"></div>
+
+      <div class="timer">
+        <div class="time" id="timeDisplay">25:00</div>
+        <div class="mode" id="modeDisplay">Chế độ: Focus</div>
+
+        <div class="controls">
+          <button id="startBtn" class="primary">Bắt đầu</button>
+          <button id="pauseBtn" class="small">Tạm dừng</button>
+          <button id="skipBtn" class="small">Bỏ qua</button>
+        </div>
+
+        <div class="list">
+          <div class="list-item"><strong>Chế độ hiện tại:</strong> <span id="currentMode">Focus</span></div>
+          <div class="list-item"><strong>Chu kỳ hoàn thành:</strong> <span id="rounds">0</span>/4</div>
+          <div class="list-item"><strong>Gợi ý nghỉ:</strong> <span id="suggestion">Hít thở sâu 1 phút</span></div>
+        </div>
+
+        <div style="height:8px"></div>
+
+        <label for="preset">Chọn preset:</label>
+        <select id="preset">
+          <option value="pomodoro">Pomodoro 25/5</option>
+          <option value="focus50">Deep Focus 50/10</option>
+          <option value="custom">Tùy chỉnh</option>
+        </select>
+
+        <div id="customInputs" style="display:none; width:100%;margin-top:8px">
+          <div style="display:flex;gap:8px"><input id="customWork" placeholder="Phút học" type="number"/> <input id="customBreak" placeholder="Phút nghỉ" type="number"/></div>
+          <div style="height:6px"></div>
+          <button id="applyCustom" class="small">Áp dụng</button>
+        </div>
+
+      </div>
+
+      <div class="footer">Mẹo: dùng cùng tính năng Music & Journal để tăng hiệu quả phục hồi tinh thần.</div>
+
+    </div>
+
+    <div class="card">
+      <div class="section">
+        <h2>Music & Sleep</h2>
+        <div class="muted">Chọn playlist hoặc nhúng link YouTube/Spotify</div>
+        <div style="height:8px"></div>
+        <div class="row">
+          <div style="flex:1">
+            <select id="musicSelect">
+              <option value="lofi">Lo-fi Study</option>
+              <option value="piano">Piano Calm</option>
+              <option value="rain">Rain & Ocean</option>
+            </select>
+            <div style="height:8px"></div>
+            <audio id="audioPlayer" controls style="width:100%"></audio>
+            <div style="height:8px"></div>
+            <button id="playSample" class="small">Play sample</button>
+            <button id="sleepMode" class="small">Bật Sleep Mode</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Emotion Journal</h2>
+        <div class="muted">Ghi nhanh cảm xúc & nhật ký ngắn (lưu cục bộ)</div>
+        <div style="height:8px"></div>
+        <div class="row">
+          <select id="emotion">
+            <option value="happy">😀 Vui</option>
+            <option value="calm">🙂 Bình thường</option>
+            <option value="sad">😔 Buồn</option>
+            <option value="stressed">😣 Căng thẳng</option>
+            <option value="angry">😡 Tức giận</option>
+          </select>
+          <button id="quickAdd" class="small">Thêm</button>
+        </div>
+        <div style="height:6px"></div>
+        <textarea id="journalText" rows="3" placeholder="Viết nhanh điều bạn đang nghĩ..."></textarea>
+        <div style="height:6px"></div>
+        <div style="display:flex;gap:8px"><button id="saveJournal" class="primary">Lưu nhật ký</button><button id="clearJ" class="small">Xóa tất cả</button></div>
+
+        <div class="journal-list" id="journalList"></div>
+      </div>
+
+      <div class="section">
+        <h2>Exercise Breaks</h2>
+        <div class="muted">Gợi ý vận động nhanh trong giờ nghỉ</div>
+        <div style="height:8px"></div>
+        <div class="exercise-list">
+          <div class="list-item">🧍‍♀️ Giãn cổ & vai – 1 phút</div>
+          <div class="list-item">🦵 Squat nhẹ – 30 giây</div>
+          <div class="list-item">🤸‍♂️ Duỗi người trên ghế – 1 phút</div>
+          <div class="list-item">🚶 Đi bộ tại chỗ – 1 phút</div>
+        </div>
+        <div style="height:8px"></div>
+        <button id="remindExercise" class="small">Nhắc tôi vận động</button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // Simple single-file MindCare Hub demo (no backend)
+  const DEFAULTS = {work:25*60, break:5*60, roundsToLong:4, longBreak:20*60};
+  let workSeconds = DEFAULTS.work, breakSeconds = DEFAULTS.break;
+  let timer = workSeconds; let mode = 'focus'; let interval=null; let rounds=0;
+
+  const timeDisplay = document.getElementById('timeDisplay');
+  const modeDisplay = document.getElementById('modeDisplay');
+  const startBtn = document.getElementById('startBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const skipBtn = document.getElementById('skipBtn');
+  const suggestion = document.getElementById('suggestion');
+  const currentMode = document.getElementById('currentMode');
+  const roundsNode = document.getElementById('rounds');
+
+  const presets = document.getElementById('preset');
+  const customInputs = document.getElementById('customInputs');
+  const customWork = document.getElementById('customWork');
+  const customBreak = document.getElementById('customBreak');
+  const applyCustom = document.getElementById('applyCustom');
+
+  const prompts = ['Hít thở sâu 60s','Nghe 2 phút nhạc thư giãn','Vươn vai & đi bộ 1 phút','Viết 1 câu cảm xúc','Nhắm mắt thư giãn 60s'];
+
+  function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+  function updateUI(){timeDisplay.textContent = fmt(timer); modeDisplay.textContent = 'Chế độ: ' + (mode==='focus'?'Focus': mode==='break'?'Break':'Sleep'); currentMode.textContent = mode; roundsNode.textContent = rounds; suggestion.textContent = prompts[Math.floor(Math.random()*prompts.length)];}
+
+  function tick(){ if(timer>0){timer--; updateUI();} else { // switch
+      if(mode==='focus'){ rounds++; if(rounds%DEFAULTS.roundsToLong===0){ mode='break'; timer=DEFAULTS.longBreak;} else { mode='break'; timer=breakSeconds;} // prompt for quick journal
+        setTimeout(()=>{const entry = prompt('Ghi nhanh 1 dòng cảm xúc (bỏ trống nếu không muốn):'); if(entry){addJournal('Quick',entry);} }, 200);
+      } else if(mode==='break'){ mode='focus'; timer=workSeconds; }
+      updateUI(); }}
+
+  startBtn.addEventListener('click', ()=>{ if(interval) return; interval=setInterval(tick,1000); startBtn.textContent='Đang chạy'; });
+  pauseBtn.addEventListener('click', ()=>{ if(interval){clearInterval(interval);interval=null;startBtn.textContent='Bắt đầu';}});
+  skipBtn.addEventListener('click', ()=>{ if(interval){clearInterval(interval);interval=null;startBtn.textContent='Bắt đầu';} // force switch
+    if(mode==='focus'){ mode='break'; timer=breakSeconds;} else { mode='focus'; timer=workSeconds;} updateUI(); });
+
+  presets.addEventListener('change', ()=>{
+    if(presets.value==='custom'){ customInputs.style.display='block'; } else { customInputs.style.display='none'; if(presets.value==='pomodoro'){ workSeconds=25*60; breakSeconds=5*60;} else if(presets.value==='focus50'){ workSeconds=50*60; breakSeconds=10*60;} timer=workSeconds; mode='focus'; rounds=0; updateUI(); }
+  });
+  applyCustom.addEventListener('click', ()=>{ const w=Number(customWork.value)||25; const b=Number(customBreak.value)||5; workSeconds=w*60; breakSeconds=b*60; timer=workSeconds; mode='focus'; rounds=0; updateUI(); alert('Áp dụng preset tùy chỉnh: '+w+'/'+b+' phút'); });
+
+  // Music samples (note: needs actual mp3 urls if hosting). We'll use small base64 beep as placeholder.
+  const audio = document.getElementById('audioPlayer');
+  const musicSelect = document.getElementById('musicSelect');
+  document.getElementById('playSample').addEventListener('click', ()=>{
+    // For demo: use a short generated tone (data URI) as placeholder
+    const tone = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+    audio.src = tone; audio.play();
+  });
+  document.getElementById('sleepMode').addEventListener('click', ()=>{ if(interval){clearInterval(interval);interval=null;startBtn.textContent='Bắt đầu';} mode='sleep'; timer=20*60; updateUI(); alert('Sleep Mode: phát nhạc nhẹ và hẹn giờ ngủ 20 phút'); });
+
+  // Journal (LocalStorage)
+  const journalText = document.getElementById('journalText');
+  const saveJournal = document.getElementById('saveJournal');
+  const journalList = document.getElementById('journalList');
+  const clearJ = document.getElementById('clearJ');
+  const quickAdd = document.getElementById('quickAdd');
+  const emotion = document.getElementById('emotion');
+
+  function loadJ(){ const data = JSON.parse(localStorage.getItem('mindcare_journal')||'[]'); journalList.innerHTML=''; data.slice().reverse().forEach(it=>{ const d=document.createElement('div'); d.className='journal-item'; d.innerHTML=`<div style="font-size:12px;color:var(--muted)">${new Date(it.t).toLocaleString()}</div><div>${it.em} - ${it.txt}</div>`; journalList.appendChild(d); }); }
+  function addJournal(em,txt){ const data=JSON.parse(localStorage.getItem('mindcare_journal')||'[]'); data.push({t:Date.now(),em:em,txt:txt}); localStorage.setItem('mindcare_journal',JSON.stringify(data)); loadJ(); }
+  saveJournal.addEventListener('click', ()=>{ const txt=journalText.value.trim(); const em=emotion.options[emotion.selectedIndex].text; if(!txt){ alert('Viết gì đó trước khi lưu.'); return;} addJournal(em,txt); journalText.value=''; alert('Đã lưu nhật ký.'); });
+  clearJ.addEventListener('click', ()=>{ if(confirm('Xóa tất cả nhật ký?')){ localStorage.removeItem('mindcare_journal'); loadJ(); }});
+  quickAdd.addEventListener('click', ()=>{ const em=emotion.options[emotion.selectedIndex].text; addJournal(em,'(Ghi nhanh)'); alert('Đã thêm cảm xúc'); });
+  loadJ();
+
+  // Exercise reminder (uses Notification API if granted)
+  const remindExercise = document.getElementById('remindExercise');
+  remindExercise.addEventListener('click', ()=>{
+    if('Notification' in window){ Notification.requestPermission().then(p=>{ if(p==='granted'){ setTimeout(()=>{ new Notification('MindCare Hub', {body:'Thời gian vận động! Giãn cổ vai 1 phút.'}); },5000); alert('Đã đặt nhắc trong 5s.'); } else alert('Không cấp phép thông báo.'); }); } else { alert('Trình duyệt không hỗ trợ Notification API.'); }
+  });
+
+  // init
+  updateUI();
+</script>
+
+</body>
+</html>
